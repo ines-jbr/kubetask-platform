@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# React
+node_modules/
+dist/
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+*.secret.yaml
+*.secret.yml
+
+# Helm
+*.tgz
+
+# IDE
+.vscode/
+.idea/
+
+# System
+.DS_Store
