@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.routers import tasks
+from app.routers import tasks, health
 
 
 app = FastAPI(
@@ -11,6 +11,7 @@ app = FastAPI(
 
 
 app.include_router(tasks.router)
+app.include_router(health.router)
 
 
 @app.get("/api")
