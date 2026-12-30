@@ -1,86 +1,102 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 import Header from './components/Header'
 import Sidebar from './components/Sidebar'
 import Dashboard from './components/Dashboard'
 import TaskForm from './components/TaskForm'
 
+import {
+  getTasks,
+  createTask,
+  updateTask,
+  deleteTask,
+} from './services/api'
+
 import './App.css'
 
-const initialTasks = [
-  {
-    id: 1,
-    title: 'Learn Docker',
-    description: 'Build and manage Docker containers.',
-    status: 'completed',
-    priority: 'high',
-  },
-  {
-    id: 2,
-    title: 'Learn Kubernetes',
-    description: 'Deploy applications using Kubernetes.',
-    status: 'in_progress',
-    priority: 'high',
-  },
-  {
-    id: 3,
-    title: 'Learn Helm',
-    description: 'Package Kubernetes applications.',
-    status: 'pending',
-    priority: 'medium',
-  },
-  {
-    id: 4,
-    title: 'Configure Prometheus',
-    description: 'Monitor application metrics.',
-    status: 'pending',
-    priority: 'low',
-  },
-]
-
 export default function App() {
-  const [tasks, setTasks] = useState(initialTasks)
+  const [tasks, setTasks] = useState([])
   const [activeFilter, setActiveFilter] = useState('all')
   const [search, setSearch] = useState('')
   const [showForm, setShowForm] = useState(false)
   const [editingTask, setEditingTask] = useState(null)
 
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    async function loadTasks() {
+      try {
+        const data = await getTasks()
+        setTasks(data)
+      } catch {
+        setError('Unable to load tasks. Please check the backend.')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadTasks()
+  }, [])
+
   function handleAddTask() {
+    setError('')
     setEditingTask(null)
     setShowForm(true)
   }
 
   function handleEdit(task) {
+    setError('')
     setEditingTask(task)
     setShowForm(true)
   }
 
-  function handleDelete(id) {
-    if (window.confirm('Delete this task?')) {
+  async function handleDelete(id) {
+    if (!window.confirm('Delete this task?')) return
+
+    try {
+      setError('')
+
+      await deleteTask(id)
+
       setTasks(previous =>
         previous.filter(task => task.id !== id)
       )
+    } catch {
+      setError('Unable to delete the task.')
     }
   }
 
-  function handleSave(data) {
-    if (editingTask) {
-      setTasks(previous =>
-        previous.map(task =>
-          task.id === editingTask.id
-            ? { ...task, ...data }
-            : task
-        )
-      )
-    } else {
-      setTasks(previous => [
-        ...previous,
-        { ...data, id: Date.now() },
-      ])
-    }
+  async function handleSave(data) {
+    if (saving) return
 
-    setShowForm(false)
-    setEditingTask(null)
+    try {
+      setSaving(true)
+      setError('')
+
+      if (editingTask) {
+        const updatedTask = await updateTask(editingTask.id, data)
+
+        setTasks(previous =>
+          previous.map(task =>
+            task.id === updatedTask.id ? updatedTask : task
+          )
+        )
+      } else {
+        const newTask = await createTask(data)
+
+        setTasks(previous => [...previous, newTask])
+      }
+
+      setShowForm(false)
+      setEditingTask(null)
+
+    } catch {
+      setError('Unable to save the task.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -93,14 +109,28 @@ export default function App() {
           onFilterChange={setActiveFilter}
         />
 
-        <Dashboard
-          tasks={tasks}
-          activeFilter={activeFilter}
-          search={search}
-          onSearchChange={setSearch}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-        />
+        <div className="main-content">
+          {error && (
+            <div className="error-message" role="alert">
+              {error}
+            </div>
+          )}
+
+          {loading ? (
+            <div className="loading-message">
+              Loading tasks...
+            </div>
+          ) : (
+            <Dashboard
+              tasks={tasks}
+              activeFilter={activeFilter}
+              search={search}
+              onSearchChange={setSearch}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+            />
+          )}
+        </div>
       </div>
 
       {showForm && (
@@ -108,6 +138,8 @@ export default function App() {
           task={editingTask}
           onSave={handleSave}
           onClose={() => setShowForm(false)}
+          saving={saving}
+          error={error}
         />
       )}
     </>

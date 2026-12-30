@@ -328,3 +328,27 @@
     grid-template-columns: 1fr;
   }
 }
+.main-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.loading-message {
+  padding: 60px;
+  text-align: center;
+  color: #64748b;
+}
+
+.error-message {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 14px;
+  margin: 16px;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

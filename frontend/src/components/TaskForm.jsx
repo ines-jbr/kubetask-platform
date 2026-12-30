@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
 
-export default function TaskForm({ task, onSave, onClose }) {
+export default function TaskForm({ task, onSave, onClose, saving, error }) {
   const [form, setForm] = useState({
     title: task?.title || '',
     description: task?.description || '',
@@ -21,7 +21,7 @@ export default function TaskForm({ task, onSave, onClose }) {
   function handleSubmit(event) {
     event.preventDefault()
 
-    if (!form.title.trim()) return
+    if (saving || !form.title.trim()) return
 
     onSave({
       ...form,
@@ -78,14 +78,23 @@ export default function TaskForm({ task, onSave, onClose }) {
           <option value="medium">Medium</option>
           <option value="high">High</option>
         </select>
+        {error && (
+            <div className="error-message" role="alert">
+              {error}
+            </div>
+        )}
 
         <div className="form-actions">
           <button type="button" onClick={onClose}>
             Cancel
           </button>
 
-          <button type="submit" className="primary-button">
-            Save Task
+          <button
+            type="submit"
+            className="primary-button"
+            disabled={saving}
+          >
+            {saving ? 'Saving...' : 'Save Task'}
           </button>
         </div>
       </form>
