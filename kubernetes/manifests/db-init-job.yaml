@@ -1,0 +1,28 @@
+apiVersion: batch/v1
+kind: Job
+
+metadata:
+  name: kubetask-db-init
+
+spec:
+  completions: 1
+  parallelism: 1
+  backoffLimit: 3
+
+  template:
+    metadata:
+      labels:
+        app: kubetask-db-init
+
+    spec:
+      restartPolicy: Never
+
+      containers:
+        - name: db-init
+          image: inesjbr/kubetask-backend:1.0.0
+
+          command: ["python", "-m", "app.init_db"]
+
+          env:
+            - name: DATABASE_URL
+              value: "postgresql+psycopg://kubetask:kubetask_dev_password@kubetask-db:5432/kubetask"
