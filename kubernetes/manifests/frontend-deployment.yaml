@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: kubetask-frontend
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: kubetask-frontend
+
+  template:
+    metadata:
+      labels:
+        app: kubetask-frontend
+
+    spec:
+      containers:
+        - name: frontend
+          image: inesjbr/kubetask-frontend:1.0.0
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 80
