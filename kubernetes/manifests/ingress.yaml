@@ -1,0 +1,30 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+
+metadata:
+  name: kubetask-ingress
+  labels:
+    app: kubetask
+
+spec:
+  ingressClassName: nginx
+
+  rules:
+    - host: kubetask.local
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: kubetask-backend
+                port:
+                  number: 8000
+
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: kubetask-frontend
+                port:
+                  number: 80
