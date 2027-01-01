@@ -3,6 +3,8 @@ kind: Deployment
 
 metadata:
   name: kubetask-db
+  labels:
+    app: kubetask-db
 
 spec:
   replicas: 1

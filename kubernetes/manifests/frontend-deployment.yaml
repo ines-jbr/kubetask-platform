@@ -3,6 +3,8 @@ kind: Deployment
 
 metadata:
   name: kubetask-frontend
+  labels:
+    app: kubetask-frontend
 
 spec:
   replicas: 1

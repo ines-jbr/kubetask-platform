@@ -3,6 +3,8 @@ kind: Job
 
 metadata:
   name: kubetask-db-init
+  labels:
+    app: kubetask-db-init
 
 spec:
   completions: 1
