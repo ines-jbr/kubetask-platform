@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: kubetask-backend
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: kubetask-backend
+
+  template:
+    metadata:
+      labels:
+        app: kubetask-backend
+
+    spec:
+      containers:
+        - name: backend
+          image: inesjbr/kubetask-backend:1.0.0
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 8000
+
+          env:
+            - name: DATABASE_URL
+              value: "postgresql+psycopg://kubetask:kubetask_dev_password@kubetask-db:5432/kubetask"
