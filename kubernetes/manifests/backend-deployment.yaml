@@ -30,3 +30,11 @@ spec:
           env:
             - name: DATABASE_URL
               value: "postgresql+psycopg://kubetask:kubetask_dev_password@kubetask-db:5432/kubetask"
+          
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
