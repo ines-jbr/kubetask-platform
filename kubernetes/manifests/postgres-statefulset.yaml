@@ -1,5 +1,5 @@
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 
 metadata:
   name: kubetask-db
@@ -7,10 +7,9 @@ metadata:
     app: kubetask-db
 
 spec:
-  replicas: 1
+  serviceName: kubetask-db-headless
 
-  strategy:
-    type: Recreate
+  replicas: 1
 
   selector:
     matchLabels:
@@ -22,7 +21,6 @@ spec:
         app: kubetask-db
 
     spec:
-      
       containers:
         - name: postgres
           image: postgres:16
@@ -39,7 +37,7 @@ spec:
 
             - name: POSTGRES_DB
               value: kubetask
-          
+
           resources:
             requests:
               cpu: 100m
@@ -51,7 +49,8 @@ spec:
           volumeMounts:
             - name: postgres-storage
               mountPath: /var/lib/postgresql/data
+
       volumes:
         - name: postgres-storage
           persistentVolumeClaim:
-            claimName: kubetask-db-pvc        
+            claimName: kubetask-db-pvc
