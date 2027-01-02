@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+
+metadata:
+  name: kubetask-db-pvc
+  labels:
+    app: kubetask-db
+
+spec:
+  storageClassName: standard
+
+  accessModes:
+    - ReadWriteOnce
+
+  volumeMode: Filesystem
+
+  resources:
+    requests:
+      storage: 2Gi
