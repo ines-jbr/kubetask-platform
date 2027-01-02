@@ -1,0 +1,74 @@
+frontend:
+  replicaCount: 2
+
+  image:
+    repository: inesjbr/kubetask-frontend
+    tag: "1.0.0"
+    pullPolicy: IfNotPresent
+
+  containerPort: 80
+
+  service:
+    type: ClusterIP
+    port: 80
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 32Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+backend:
+  image:
+    repository: inesjbr/kubetask-backend
+    tag: "1.0.0"
+    pullPolicy: IfNotPresent
+
+  containerPort: 8000
+
+  service:
+    type: ClusterIP
+    port: 8000
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+  autoscaling:
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 70
+
+postgres:
+  replicaCount: 1
+
+  image:
+    repository: postgres
+    tag: "16"
+
+  containerPort: 5432
+
+  service:
+    port: 5432
+
+  storage:
+    existingClaim: kubetask-db-pvc
+    mountPath: /var/lib/postgresql/data
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+ingress:
+  className: nginx
+  host: kubetask.local
